@@ -63,13 +63,6 @@ state dictionaries (`.pt`); old pickled models need retraining.
 - `toy_metrics.py`: NLL, precision/recall, RBF MMD, estimator efficiency.
 - `toy_experiments.py`: CLI and experiment orchestration.
 
-This cleaned implementation targets qualitative reproduction, not identical
-table entries. It retains the dataset geometry and network architecture, but
-fixes inconsistent ideal/learned paths, uses additive noise consistently,
-standard Adam, and actual linear bandwidth decay. VSD estimates its variational
-score from the current particles and now evaluates both scores at the same noisy
-point; this changes its results. The DDIM-labeled baseline uses the original
-EDM/Heun solver, now initialized from Gaussian noise.
 
 Potentials describe the initial gradient field; MSD/SDI schedules and VSD's
 particle distribution change during optimization. MMD is RBF MMD² multiplied
