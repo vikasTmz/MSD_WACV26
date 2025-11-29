@@ -1,0 +1,17 @@
+{
+  "method": "msd",
+  "steps": 400,
+  "guidance_scale": 7.5,
+  "gradient_samples": 1,
+  "lr": 0.05,
+  "optimizer": "adam",
+  "lr_schedule": "cosine",
+  "late_lr": 0.01,
+  "late_lr_start": 300,
+  "ddim_steps": 20,
+  "full_denoising_start": 180,
+  "representation": "rgb",
+  "width": 512,
+  "height": 512,
+  "precision": "float32"
+}

@@ -16,3 +16,26 @@
 [![Project Page](https://img.shields.io/badge/Project_Page-vikastmz.github.io/MSD/-111111.svg)](https://vikastmz.github.io/MSD/)
 
 </div>
+
+---
+
+## Experiments
+
+- **[Toy density distillation](toy_density_distillation/)**: Fractal, spiral, and pinwheel experiments for Figures 1 and 3 and Tables 1–3. See the [README](toy_density_distillation/README.md) for installation and usage.
+- **[Text-to-image distillation](text_to_image_distillation/)**: Image optimization with MSD and SDS guidance using Stable Diffusion 2.1. Includes prompt presets, experiment settings, and tests. See the [README](text_to_image_distillation/README.md) for installation and usage.
+
+## Citation
+
+```bibtex
+@inproceedings{Thamizharasan_2026_WACV,
+  author    = {Thamizharasan, Vikas and Chatzis, Nikitas and Georgiev, Iliyan and
+               Fisher, Matthew and Kalogerakis, Evangelos and Liu, Difan and
+               Zhao, Nanxuan and Luk{\'a}{\v{c}}, Michal},
+  title     = {Mean-Shift Distillation for Diffusion Mode Seeking},
+  booktitle = {Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  month     = {March},
+  year      = {2026},
+  pages     = {6537--6546},
+  url       = {https://arxiv.org/abs/2502.15989}
+}
+```

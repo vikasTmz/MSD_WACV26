@@ -1,0 +1,8 @@
+torch>=2.2,<3
+diffusers==0.35.2
+transformers>=4.40,<5
+accelerate>=0.26,<2
+safetensors>=0.4
+numpy>=1.24,<3
+Pillow>=10
+tqdm>=4.66
