@@ -1,0 +1,16 @@
+torch>=2.6,<3
+pytorch-lightning==2.5.1
+omegaconf==2.3.0
+nerfacc==0.5.3
+diffusers==0.35.2
+transformers>=4.40,<5
+accelerate>=0.26,<2
+safetensors>=0.4
+numpy>=1.24,<3
+Pillow>=10
+imageio>=2.28
+imageio-ffmpeg>=0.4.9
+tensorboard>=2.14
+ninja
+setuptools>=70
+wheel

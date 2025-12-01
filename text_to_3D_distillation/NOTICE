@@ -1,0 +1,8 @@
+This directory includes components from Threestudio:
+https://github.com/threestudio-project/threestudio
+
+Threestudio is distributed under the Apache License, Version 2.0.
+See licenses/threestudio-LICENSE.
+
+The included components contain modifications for MSD training,
+configuration, checkpoint handling, and rendering.

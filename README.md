@@ -23,6 +23,7 @@
 
 - **[Toy density distillation](toy_density_distillation/)**: Fractal, spiral, and pinwheel experiments for Figures 1 and 3 and Tables 1–3. See the [README](toy_density_distillation/README.md) for installation and usage.
 - **[Text-to-image distillation](text_to_image_distillation/)**: Image optimization with MSD and SDS guidance using Stable Diffusion 2.1. Includes prompt presets, experiment settings, and tests. See the [README](text_to_image_distillation/README.md) for installation and usage.
+- **[Text-to-3D distillation](text_to_3D_distillation/)**: Radiance-field optimization from text prompts with MSD and Stable Diffusion 2.1, including checkpoint resume and turntable rendering. See the [README](text_to_3D_distillation/README.md) for installation and usage.
 
 ## Citation
 
