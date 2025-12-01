@@ -28,7 +28,7 @@ Use a custom prompt and output directory:
 
 ```bash
 python image_fusion.py --prompt "A watercolor painting of a sparrow" \
-  --device cuda:2 --output-dir /data/vikas/msd_outputs/sparrow
+  --device cuda:2 --output-dir outputs/sparrow
 ```
 
 ```bash
@@ -63,9 +63,9 @@ Hub checkpoint, pass `--model OWNER/MODEL --revision COMMIT`.
 
 ## Outputs
 
-Runs and cached weights are saved under
-`/data/vikas/msd_outputs/text_to_image_distillation/`. Use `--output-root` to change
-this parent directory, or `--output-dir` to select an exact new run directory.
+Runs and cached weights are saved under `outputs/` in the current directory.
+Use `--output-root` to change this parent directory, or `--output-dir` to select
+an exact new run directory.
 The selected run directory must not already exist.
 
 Open `final.png` for the result and `progress/` for intermediate images. Settings
@@ -76,7 +76,7 @@ count. With `--gif`, open `progress.gif` for the animation.
 ## Checks
 
 ```bash
-TMPDIR=/data/vikas/msd_outputs python -B -m unittest discover -s tests -v
+python -B -m unittest discover -s tests -v
 python image_fusion.py --prompt-id 2 --device cuda:2 --steps 2 \
   --full-denoising-start 0 --save-every 1
 ```

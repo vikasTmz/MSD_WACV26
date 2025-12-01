@@ -1,6 +1,6 @@
 name: msd
 seed: 316
-output_root: /data/vikas/msd_outputs/text_to_3D_distillation
+output_root: outputs
 cache_dir: ${output_root}/model-cache
 model: LanguageMachines/stable-diffusion-2-1-base
 model_revision: 2579f99c90b5a3019fc115ee9566d5ec4f17fccf

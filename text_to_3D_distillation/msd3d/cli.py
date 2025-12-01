@@ -109,8 +109,10 @@ def resolve_config(argv=None):
             if value is not None:
                 OmegaConf.update(cfg, key, value)
         for field in ("output_root", "cache_dir"):
-            if getattr(args, field) is not None:
-                cfg[field] = str(getattr(args, field).expanduser().resolve())
+            value = getattr(args, field)
+            cfg[field] = str(
+                Path(value if value is not None else cfg[field]).expanduser().resolve()
+            )
         if args.resolution is not None:
             cfg.data.width = cfg.data.height = args.resolution
         if args.eval_resolution is not None:

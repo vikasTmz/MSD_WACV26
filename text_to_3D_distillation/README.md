@@ -10,7 +10,7 @@ compatible with your driver.
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-export CUDA_HOME=/usr/local/cuda-12.8
+export CUDA_HOME=/path/to/cuda
 export PATH="$CUDA_HOME/bin:$PATH"
 export MAX_JOBS=2
 python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
@@ -41,7 +41,7 @@ take precedence. Add `--dry-run` to print the resolved configuration.
 ```bash
 python launch.py --prompt "A DSLR photo of a Tulip" --gpu 0 \
   --steps 6700 --resolution 256 --eval-resolution 512 \
-  --output-dir /data/vikas/msd_outputs/tulip \
+  --output-dir outputs/tulip \
   system.optimizer.params.geometry.lr=0.01
 python launch.py --help
 ```
@@ -67,7 +67,7 @@ python launch.py --validate --checkpoint /path/to/run/checkpoints/last.ckpt --gp
 
 ## Outputs
 
-Runs and caches are saved under `/data/vikas/msd_outputs/text_to_3D_distillation/`.
+Runs and caches are saved under `outputs/` in the current directory.
 Use `--output-root PATH` to change this parent directory or `--output-dir PATH` to
 select an exact new run directory. The run directory must not already exist.
 
@@ -81,7 +81,7 @@ select an exact new run directory. The run directory must not already exist.
 ## Checks
 
 ```bash
-TMPDIR=/data/vikas/msd_outputs python -B -m unittest discover -s tests -v
+python -B -m unittest discover -s tests -v
 python launch.py --prompt "A DSLR photo of a Tulip" --gpu 0 \
   --steps 3 --resolution 32 --eval-resolution 64 --test-views 4 \
   --validation-every 2 --checkpoint-every 2 system.renderer.num_samples_per_ray=64

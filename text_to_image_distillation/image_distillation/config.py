@@ -6,7 +6,7 @@ from pathlib import Path
 
 DEFAULT_MODEL = "LanguageMachines/stable-diffusion-2-1-base"
 DEFAULT_REVISION = "2579f99c90b5a3019fc115ee9566d5ec4f17fccf"
-DEFAULT_OUTPUT_ROOT = "/data/vikas/msd_outputs/text_to_image_distillation"
+DEFAULT_OUTPUT_ROOT = "outputs"
 
 
 @dataclass(frozen=True)
