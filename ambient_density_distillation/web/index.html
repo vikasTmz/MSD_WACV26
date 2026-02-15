@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport"
+      content="width=device-width, initial-scale=1">
+    <title>Diffusion in Higher Dimensions · Mean-Shift Distillation
+    </title>
+    <link rel="stylesheet" href="./style.css">
+    <script defer src="./fractal.js"></script>
+    <script defer src="./data/manifest.js"></script>
+    <script defer src="./tracks.js"></script>
+    <script defer src="./demo.js"></script>
+  </head>
+
+  <body>
+    <header>
+      <div class="width">
+        <a class="brand" href="./index.html">
+          <svg viewBox="0 0 40 40" width="36" height="36"
+            aria-hidden="true">
+            <path
+              d="M20 36V25L10 16V7M10 16 3 14M20 25 30 16V7M30 16 37 14M20 25V13L15 8M20 13 25 8"
+              stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" fill="none" />
+            <g fill="currentColor">
+              <circle cx="10" cy="6" r="2.8" />
+              <circle cx="30" cy="6" r="2.8" />
+              <circle cx="3" cy="14" r="2.7" />
+              <circle cx="37" cy="14" r="2.7" />
+              <circle cx="20" cy="24" r="3.8" />
+            </g>
+          </svg>
+          Mean-Shift Distillation
+        </a>
+        <nav>
+          <a href="https://arxiv.org/pdf/2502.15989" target="_blank"
+            rel="noopener"><i data-icon="paper"></i>Paper</a>
+          <a href="https://github.com/vikasTmz/MSD_WACV26"
+            target="_blank" rel="noopener"><i
+              data-icon="git"></i>Code</a>
+          <button id="about"><i data-icon="help"></i>Guide</button>
+        </nav>
+      </div>
+    </header>
+    <main class="width">
+      <div class="intro">
+        <h1>Visualizing Score Distillation</h1>
+      </div>
+      <section aria-label="Interactive comparison">
+        <div class="tabs">
+          <div class="modes" role="group" aria-label="Experiment">
+            <button id="sampling" aria-pressed="true"><i
+                data-icon="samples"></i>Sampling</button>
+            <button id="distillation" aria-pressed="false"><i
+                data-icon="target"></i>Distillation</button>
+          </div>
+          <div class="actions">
+            <button id="compare" aria-pressed="false"><i
+                data-icon="grid"></i><span>Compare
+                dimensions</span></button>
+            <button id="reset" title="Restore defaults"
+              aria-label="Restore defaults"><i
+                data-icon="reset"></i></button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="settings">
+            <label>Formulation<select id="form">
+                <option>Flow matching</option>
+                <option>VP diffusion</option>
+              </select></label>
+            <label>Denoiser<select id="model">
+                <option>Learned</option>
+                <option>Ideal</option>
+                <option>Analytical</option>
+              </select></label>
+            <label id="samplerLabel">Sampler<select id="sampler">
+                <option>Heun</option>
+                <option>DDIM</option>
+              </select></label>
+            <label id="predictionLabel" hidden>Prediction<select
+                id="prediction">
+                <option>x-prediction</option>
+                <option>ε-prediction</option>
+                <option>v-prediction</option>
+              </select></label>
+            <div id="dimensionGroup">
+              <div class="dimLabel">Ambient dimension <em>D</em></div>
+              <div class="dimensions" role="group"
+                aria-label="Ambient dimension"></div>
+            </div>
+          </div>
+          <div class="grid" id="plots"></div>
+          <div class="timeline">
+            <span id="status" class="preview" role="status">Loading tracks…</span>
+            <div class="transport">
+              <button id="play" aria-label="Play"></button>
+              <button id="back" aria-label="Previous step"
+                title="Previous step"><i
+                  data-icon="prev"></i></button>
+              <button id="next" aria-label="Next step"
+                title="Next step"><i data-icon="next"></i></button>
+            </div>
+            <input id="time" type="range" min="0" max="50" value="50"
+              step="1" aria-label="Step">
+            <output for="time" id="readout"></output>
+            <button id="speed"
+              title="Cycle playback speed">1×</button>
+            <button id="loop" title="Loop playback"
+              aria-label="Loop playback" aria-pressed="false"><i
+                data-icon="loop"></i></button>
+          </div>
+        </div>
+        <div class="caption">
+          <div>Projected trajectories on the class A fractal. The default view crops to the tree.</div>
+          <label><input type="checkbox" id="fit">Fit all points</label>
+          <label><input type="checkbox" id="outline">Target
+            outline</label>
+          <label><input type="checkbox" id="trails">Show paths</label>
+        </div>
+      </section>
+      <section class="story">
+        <div>
+          <h2 id="question"></h2>
+          <p id="explain"></p>
+        </div>
+        <div class="examples" aria-label="Explore examples"></div>
+      </section>
+      <footer>Related work <a
+          href="https://arxiv.org/pdf/2502.15989#page=5">MSD ·
+          §4.2</a><a
+          href="https://arxiv.org/pdf/2511.13720#page=4">JiT ·
+          §3.3</a></footer>
+    </main>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <button class="close" aria-label="Close guide"><i
+          data-icon="close"></i></button>
+      <h2 id="guideTitle">Reading the demo</h2>
+      <p>Each view shows the upper tree (class A) of the MSD fractal.
+        Each experiment embeds the plane in <em>D</em> coordinates. We always look back at that plane, at the same
+        scale.</p>
+      <p><b>Sampling</b> starts from noise. Compare models that
+        predict the clean point <em>x</em>, noise <em>ε</em> or
+        velocity <em>v</em>. With an exact conversion of the same
+        denoiser, these three views should agree.</p>
+      <p><b>Distillation</b> starts from a grid. Compare where the
+        particles settle as the update rule changes. The Heun column
+        gives a sampling reference at the same fraction of playback.
+      </p>
+      <p><b>Target outline</b> marks the same density contour of the
+        clean fractal in every panel. It helps you see where the
+        clouds miss thin branches.</p>
+      <p><b>Try it.</b> Drag the timeline, click a plot to enlarge it,
+        or hover over a particle to trace its path across methods.
+        Compare dimensions keeps all rows synchronized.</p>
+      <p>The learned models use separate 5-layer networks with 256 hidden units and a common velocity loss. The analytical denoiser uses the Gaussian mixture, while the ideal one averages 10,000 reference points.</p>
+      <p class="note">The timeline replays saved 2D projections. Exact denoisers share equivalent sampling paths across dimensions. Distillation runs Adam in the full ambient space. Choose <b>Fit all points</b> to include outliers at a common scale.</p>
+    </dialog>
+    <dialog id="detail" aria-labelledby="detailTitle">
+      <button class="close" aria-label="Close plot"><i
+          data-icon="close"></i></button>
+      <h2 id="detailTitle"></h2>
+      <canvas id="zoom"></canvas>
+      <div id="zoomControls"></div>
+      <p><label><input type="checkbox" id="fitDetail"> Fit all points</label></p>
+    </dialog>
+  </body>
+
+</html>
