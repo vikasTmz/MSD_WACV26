@@ -10,6 +10,7 @@ from experiments import (DIMS, FORMS, KINDS, PREDICTIONS, ROOT, SOLVERS,
                          Run, atomic_save, canonical, combinations, digest, jobs)
 from distillation import METHODS
 import landscapes
+from references import export_references
 from train import BROAD, LOW_NOISE, TIME_BOUNDS
 
 WEB = ROOT/"web"/"data"
@@ -65,6 +66,7 @@ def export(run=Run(), target=WEB):
     if missing:
         raise FileNotFoundError(f"{len(missing)} missing tracks. Run experiments.py first. Example: {missing[0]}")
 
+    export_references(target)
     changed = 0
     for job, path in paths.items():
         output = target/(job.name+".js")

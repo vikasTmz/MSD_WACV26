@@ -219,7 +219,13 @@ function heading(method){
   const label=document.createElement("span");
   label.className="plotTitle";
   label.style.setProperty("--color",method.color);
-  label.innerHTML= method.name.includes("-") ? '<span><em>'+method.key+'</em><span class="suffix">-prediction</span></span>' : method.name;
+  if(dist && method!==reference && method!==heun){
+    const name=document.createElement("span");
+    name.append(method.name,createCitation(method.key));
+    label.append(name);
+  }else{
+    label.innerHTML= method.name.includes("-") ? '<span><em>'+method.key+'</em><span class="suffix">-prediction</span></span>' : method.name;
+  }
   return label;
 }
 function rebuild(){
@@ -244,10 +250,17 @@ function rebuild(){
       button.className="plot";
       button.disabled=true;
       button.setAttribute("aria-label","Enlarge "+method.name+", D = "+D);
-      if(!compare)button.append(heading(method));
       const expand=document.createElement("i");expand.innerHTML=icon("expand");
       const canvas=document.createElement("canvas");
-      button.append(canvas,expand);plotRoot.append(button);
+      button.append(canvas,expand);
+      if(compare)plotRoot.append(button);
+      else{
+        // Keep reference links outside the button that enlarges the plot.
+        const cell=document.createElement("div");
+        cell.className="plotCell";
+        cell.append(heading(method),button);
+        plotRoot.append(cell);
+      }
       const panel=plot(method,D,canvas);
       button.onclick=()=>openPlot(panel);
       panels.push(panel);

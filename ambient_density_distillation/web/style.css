@@ -6,12 +6,12 @@ a,button{color:inherit;text-decoration:none;cursor:pointer}
 button,select,input{font:inherit}
 button,nav a,.brand{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 button{border:0;padding:0;background:none}
-button:hover,nav a:hover,footer a:hover{color:var(--rust)}
+button:hover,nav a:hover{color:var(--rust)}
 :focus-visible{outline:3px solid #3685cf;outline-offset:3px}
 i,svg{display:block;flex-shrink:0}
 [hidden]{display:none!important}
 header{border-bottom:1px solid #e8eaed}
-header .width,nav,.tabs,.modes,.actions,.caption,.transport,.timeline,footer{display:flex;align-items:center}
+header .width,nav,.tabs,.modes,.actions,.caption,.transport,.timeline{display:flex;align-items:center}
 header .width,.tabs,.caption{justify-content:space-between}
 header .width{height:70px}
 .brand{font-size:1.1rem;font-weight:620;letter-spacing:-.035em;gap:10px}
@@ -43,7 +43,9 @@ select{appearance:none;padding:0 28px 0 12px;background:white url("data:image/sv
 .dimensions button:hover:not([aria-pressed=true]){background:#f6f7f9}
 .grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));padding:23px 13px 15px}
 .plot{display:block;min-width:0;position:relative;border-radius:6px;padding:0 6px;cursor:zoom-in;color:var(--ink)}
-.plot+.plot:before{content:"";position:absolute;left:0;top:4%;bottom:5%;border-left:1px solid #eceef1}
+.plotCell{min-width:0;position:relative}
+.plotCell .plot{width:100%}
+.plot+.plot:before,.plotCell+.plotCell:before{content:"";position:absolute;left:0;top:4%;bottom:5%;border-left:1px solid #eceef1}
 .plot:hover{background:#f8f9fa;color:var(--ink)}
 .plot>i{position:absolute;top:6px;right:12px;opacity:0;color:#646d78}
 .plot:hover>i,.plot:focus-visible>i{opacity:1}
@@ -77,8 +79,19 @@ h2{font-size:2rem;letter-spacing:-.03em}
 .story p,dialog p{color:#505968;margin:14px 0 0;line-height:1.65}
 .examples{display:grid;gap:9px;min-width:210px}
 .examples button{border:1px solid var(--line);border-radius:7px;padding:9px 15px;font-size:.92rem}
-footer{border-top:1px solid var(--line);padding:20px 0 36px;flex-wrap:wrap;gap:8px 24px;font-size:.89rem;color:var(--muted)}
-footer a{color:var(--ink)}
+#references{margin:40px auto 0;padding:28px 0 42px;border-top:1px solid var(--line)}
+.references-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.references-heading a,[data-cite]{color:var(--rust);font-weight:550}
+.references-heading a{font-size:.875rem}
+[data-cite]{margin-left:.25em;font-size:.82em;white-space:nowrap}
+#reference-list{padding:0;margin:12px 0 0;list-style:none;counter-reset:paper}
+#reference-list li{counter-increment:paper;position:relative;scroll-margin-top:24px;padding:14px 8px 14px 36px;color:var(--muted);font-size:.9rem;line-height:1.55}
+#reference-list li+li{border-top:1px solid #edf0f2}
+#reference-list li:before{content:"[" counter(paper) "]";position:absolute;left:3px;top:15px;font-variant-numeric:tabular-nums;color:var(--rust)}
+#reference-list li[aria-current]{background:#fff5ee;border-radius:6px}
+#reference-list cite{display:block;color:var(--ink);margin-bottom:3px;font-style:normal;font-size:1rem;font-weight:600;line-height:1.45}
+#reference-list .venue{color:#394656}
+#references a:hover,[data-cite]:hover{color:var(--rust);text-decoration:underline;text-underline-offset:3px}
 dialog{color:inherit;border:none;border-radius:15px;width:min(94vw,600px);padding:34px;box-shadow:0 25px 100px #10213533}
 dialog::backdrop{background:#171d2677;backdrop-filter:blur(3px)}
 .close{position:absolute;top:17px;right:17px;width:30px;height:30px}
@@ -98,7 +111,7 @@ dialog::backdrop{background:#171d2677;backdrop-filter:blur(3px)}
   .settings{grid-template-columns:1.2fr 1fr 1fr}
   #dimensionGroup{grid-column:1/-1;padding:0;border:0}
   .grid:not(.matrix){grid-template-columns:repeat(2,1fr);row-gap:16px}
-  .grid:not(.matrix) .plot:nth-child(odd):before{display:none}
+  .plotCell:nth-child(odd):before{display:none}
   .matrix{grid-template-columns:48px repeat(var(--n),minmax(0,1fr));padding:14px 2px 0}
   .matrix .plotTitle{font-size:.84rem;gap:4px}
   .matrix .plot{padding:0}
@@ -134,6 +147,7 @@ dialog::backdrop{background:#171d2677;backdrop-filter:blur(3px)}
   .rowLabel{font:500 .72rem system-ui}
   .matrix .plotTitle{font-size:.72rem;display:block;text-align:center;color:var(--color)}
   .matrix .plotTitle:before,.matrix .suffix{display:none}
+  .matrix .plotTitle [data-cite]{display:block;margin:0;font-size:.7rem}
   .timeline,#detail .timeline{gap:8px;padding:10px}
   .transport{gap:0}
   .transport button{width:22px}
@@ -199,32 +213,33 @@ dialog::backdrop{background:#171d2677;backdrop-filter:blur(3px)}
 /* Interactive introduction to the class A mixture. */
 .dataset{
   display:grid;
-  grid-template-columns:minmax(0,390px) minmax(0,440px);
-  grid-template-rows:1fr 1fr;
+  grid-template-columns:min(45%,390px) 1fr;
   column-gap:clamp(24px,5vw,72px);
-  max-width:900px;
+  max-width:940px;
   margin:40px auto 28px;
 }
-#dataset-plot{grid-area:1/1/3/2;align-self:center;aspect-ratio:9/7}
-.dataset-copy{grid-area:1/2;align-self:end}
+#dataset-plot{grid-area:1/1;aspect-ratio:9/7}
+.dataset-copy{grid-area:1/2/3/3;align-self:center}
 .dataset-copy p{color:#505968;line-height:1.6;margin:10px 0 0;text-wrap:pretty}
-.dataset-controls{grid-area:2/2;align-self:start;margin-top:20px}
+.dataset-copy p+p{margin-top:1em}
+.dataset-copy math{white-space:nowrap;font-size:1.08em}
+.dataset-copy .nowrap{white-space:nowrap}
+.dataset-controls{grid-area:2/1;margin-top:12px}
 .dataset-views{display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:3px}
 .dataset-views button{flex:1 0 auto;padding:7px 3px;font-size:.9rem;font-weight:520;border-radius:5px}
 .dataset-views button[aria-pressed=true]{background:var(--ink);color:#fff}
-.dataset-noise{display:flex;align-items:center;gap:16px;margin-top:16px;font-size:.92rem}
+.dataset-noise{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:10px;font-size:.92rem}
+#dataset-sigma{grid-area:2/1/3/-1;width:100%}
 .dataset-noise em{font:italic 1.1rem Georgia}
 #dataset-value{min-width:3.1em;text-align:right;color:var(--rust);font-weight:550}
 @media(min-width:701px) and (max-height:850px){
-  .dataset{max-width:820px;grid-template-columns:minmax(0,330px) minmax(0,440px);margin-bottom:15px}
+  .dataset{max-width:870px;grid-template-columns:min(45%,330px) 1fr;margin-bottom:15px}
 }
 @media(max-width:700px){
   .dataset{display:flex;flex-direction:column;max-width:450px;margin-bottom:18px}
   .dataset-copy p{margin-top:6px}
-  #dataset-plot{max-width:310px;margin:8px auto}
-  .dataset-controls{margin:0;width:100%}
+  #dataset-plot{margin-top:8px}
   .dataset-views button{font-size:clamp(.78rem,3.6vw,.9rem)}
-  .dataset-noise{margin-top:10px}
 }
 
 #lossNote{flex-basis:100%;display:flex;align-items:center;gap:8px}

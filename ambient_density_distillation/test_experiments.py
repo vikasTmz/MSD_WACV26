@@ -16,6 +16,7 @@ from landscapes import BOUNDS, SIDE, initial_gradient, loss_grid
 from experiments import FORMS, PREDICTIONS, SOLVERS, Run, canonical, combinations, jobs
 from export import WEB, encode
 from models import ROOT, Fractal, decode, projection, schedule, velocity
+from references import offline_data
 from sampling import initial_noise, sample
 from train import BROAD, LOW_NOISE, TIME_BOUNDS, sample_timesteps
 
@@ -223,6 +224,10 @@ class NumericalTests(unittest.TestCase):
 
 @unittest.skipUnless((WEB/"manifest.js").exists(), "Demo data not exported")
 class BundleTests(unittest.TestCase):
+    def test_offline_references(self):
+        self.assertEqual((WEB/"references.js").read_text(encoding="utf-8"), offline_data(),
+                         "Run python3 references.py after editing web/reference.bib")
+
     def test_deployed_landscapes(self):
         info = json.loads((WEB/"manifest.js").read_text().split(" = ",1)[1].rstrip(";\n"))
         self.assertEqual(info["landscapes"]["side"], SIDE)

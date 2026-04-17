@@ -2,6 +2,14 @@
 
 Open [web/index.html](web/index.html) in a current browser. The page works offline and on static hosts, including a subdirectory on GitHub Pages. It only needs the contents of `web/`. The plots replay projected coordinates at every integration or optimization step. No training, GPU or Python installation is needed to view them.
 
+## References and citations
+
+Edit [web/reference.bib](web/reference.bib) to add papers. The hosted page reads it directly and numbers references in file order. Cite a paper in `web/index.html` with `<a data-cite="msd"></a>`, replacing `msd` with the BibTeX key. The page fills in the number and links it to `#ref-msd`. Distillation plot headings use `createCitation(method.key)` with the keys `sds`, `vsd`, `sdi`, and `msd`.
+
+Use UTF-8 text, literal field values and authors separated by `and`. The reader accepts braced or quoted text and numbers. It displays `shortbooktitle`, `booktitle` or `journal`, and links the title to `url` or `doi`. It does not expand TeX macros.
+
+After editing the bibliography, run `python3 references.py` in this directory to update `web/data/references.js` for offline use. The normal `export.py` command also updates this copy. Include both files in version control.
+
 ## Rebuild the demo
 
 Run these commands in `ambient_density_distillation/` with Python 3.11–3.13. The implementation uses CPU PyTorch. On a Mac, `VECLIB_MAXIMUM_THREADS=1` can help avoid nested parallelism.

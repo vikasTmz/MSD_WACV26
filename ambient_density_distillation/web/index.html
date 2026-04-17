@@ -12,6 +12,8 @@
     <script defer src="./data/manifest.js"></script>
     <script defer src="./tracks.js"></script>
     <script defer src="./landscape.js"></script>
+    <script defer src="./data/references.js"></script>
+    <script defer src="./references.js"></script>
     <script defer src="./demo.js"></script>
     <script defer src="./dataset.js"></script>
   </head>
@@ -39,7 +41,7 @@
         <nav>
           <a href="https://arxiv.org/pdf/2502.15989" target="_blank"
             rel="noopener"><i data-icon="paper"></i>Paper</a>
-          <a href="https://github.com/vikasTmz/MSD_WACV26"
+          <a href="https://github.com/vikasTmz/MSD_WACV26/tree/main/ambient_density_distillation"
             target="_blank" rel="noopener"><i
               data-icon="git"></i>Code</a>
         </nav>
@@ -53,9 +55,47 @@
         <div class="dataset-copy">
           <h2 id="dataset-title">Dataset</h2>
           <p>We place eight Gaussians along each of the fractal tree’s
-            31 branches.
+            31 branches<a data-cite="autoguidance"></a><a
+              data-cite="msd"></a>.
             This 2D mixture gives us the exact density and score at
             any noise level.</p>
+
+          <p>Following JiT<a data-cite="jit"></a>, we embed each 2D
+            sample
+            using a fixed random matrix
+            <math aria-label="P is a real D by 2 matrix">
+              <mi>P</mi>
+              <mo>∈</mo>
+              <msup>
+                <mi>ℝ</mi>
+                <mrow>
+                  <mi>D</mi>
+                  <mo>×</mo>
+                  <mn>2</mn>
+                </mrow>
+              </msup>
+            </math>
+            with orthonormal columns. The intrinsic dimension remains
+            2
+            as the ambient dimension <math>
+              <mi>D</mi>
+            </math> ranges
+            from 2 to 512.
+          </p>
+
+          <p>Training, sampling, and distillation take place in
+            <span class="nowrap"><math>
+                <mi>D</mi>
+              </math> dimensions</span>.
+            For visualization,
+            we project the results back to 2D using
+            <math aria-label="P transpose">
+              <msup>
+                <mi>P</mi>
+                <mo>⊤</mo>
+              </msup>
+            </math>.
+          </p>
         </div>
         <canvas id="dataset-plot" width="720" height="560"
           aria-label="Samples from the class A fractal"></canvas>
@@ -159,7 +199,6 @@
           <span id="lossNote" role="status" hidden></span>
         </div>
       </section>
-      </br>
       <!-- <section class="story">
         <div>
           <h2 id="question"></h2>
@@ -167,13 +206,14 @@
         </div>
         <div class="examples" aria-label="Explore examples"></div>
       </section> -->
-      <footer>Related work <a
-          href="https://arxiv.org/pdf/2502.15989#page=5">MSD ·
-          §4.2</a><a
-          href="https://arxiv.org/pdf/2511.13720#page=4">JiT ·
-          §3.3</a><a href="https://arxiv.org/abs/2406.02507"
-          title="Guiding a Diffusion Model with a Bad Version of Itself">Autoguidance</a>
-      </footer>
+      <section id="references" aria-labelledby="references-title">
+        <div class="references-heading">
+          <h2 id="references-title">References</h2>
+          <a href="./reference.bib" download="reference.bib">Download
+            BibTeX</a>
+        </div>
+        <ol id="reference-list"></ol>
+      </section>
     </main>
     <dialog id="detail" aria-labelledby="detailTitle">
       <button class="close" aria-label="Close plot"><i
