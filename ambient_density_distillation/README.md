@@ -2,6 +2,8 @@
 
 Open [web/index.html](web/index.html) in a current browser. The page works offline and on static hosts, including a subdirectory on GitHub Pages. It only needs the contents of `web/`. The plots replay projected coordinates at every integration or optimization step. No training, GPU or Python installation is needed to view them.
 
+Click or hover over an info icon or an underlined plot title for an explanation. Press Escape to close it. Edit the explanations in `web/help.js`. They use the current controls and the run settings in the exported manifest.
+
 ## References and citations
 
 Edit [web/reference.bib](web/reference.bib) to add papers. The hosted page reads it directly and numbers references in file order. Cite a paper in `web/index.html` with `<a data-cite="msd"></a>`, replacing `msd` with the BibTeX key. The page fills in the number and links it to `#ref-msd`. Distillation plot headings use `createCitation(method.key)` with the keys `sds`, `vsd`, `sdi`, and `msd`.

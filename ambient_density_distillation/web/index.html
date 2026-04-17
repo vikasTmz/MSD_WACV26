@@ -14,6 +14,7 @@
     <script defer src="./landscape.js"></script>
     <script defer src="./data/references.js"></script>
     <script defer src="./references.js"></script>
+    <script defer src="./help.js"></script>
     <script defer src="./demo.js"></script>
     <script defer src="./dataset.js"></script>
   </head>
@@ -122,10 +123,10 @@
       <section aria-label="Interactive comparison">
         <div class="tabs">
           <div class="modes" role="group" aria-label="Experiment">
-            <button id="sampling" aria-pressed="true"><i
-                data-icon="samples"></i>Sampling</button>
-            <button id="distillation" aria-pressed="false"><i
-                data-icon="target"></i>Distillation</button>
+            <span><button id="sampling" aria-pressed="true"><i
+                  data-icon="samples"></i>Sampling</button></span>
+            <span><button id="distillation" aria-pressed="false"><i
+                  data-icon="target"></i>Distillation</button></span>
           </div>
           <div class="actions">
             <button id="compare" aria-pressed="false"><i
@@ -138,27 +139,40 @@
         </div>
         <div class="panel">
           <div class="settings">
-            <label>Formulation<select id="form">
+            <div>
+              <label for="form">Formulation</label>
+              <select id="form">
                 <option>Flow matching</option>
                 <option>VP diffusion</option>
-              </select></label>
-            <label>Denoiser<select id="model">
+              </select>
+            </div>
+            <div>
+              <label for="model">Denoiser</label>
+              <select id="model">
                 <option value="learned">Learned</option>
                 <option value="ideal">Ideal</option>
                 <option value="analytical">Analytical</option>
-              </select></label>
-            <label id="samplerLabel">Sampler<select id="sampler">
+              </select>
+            </div>
+            <div id="samplerLabel">
+              <label for="sampler">Sampler</label>
+              <select id="sampler">
                 <option>Heun</option>
                 <option>DDIM</option>
-              </select></label>
-            <label id="predictionLabel" hidden>Prediction<select
-                id="prediction">
+              </select>
+            </div>
+            <div id="predictionLabel" hidden>
+              <label for="prediction">Prediction</label>
+              <select id="prediction">
                 <option>x-prediction</option>
                 <option>ε-prediction</option>
                 <option>v-prediction</option>
-              </select></label>
+              </select>
+            </div>
             <div id="dimensionGroup">
-              <div class="dimLabel">Ambient dimension <em>D</em></div>
+              <div class="dimLabel">Ambient dimension &nbsp;<em> D
+                </em>
+              </div>
               <div class="dimensions" role="group"
                 aria-label="Ambient dimension"></div>
             </div>
@@ -215,6 +229,11 @@
         <ol id="reference-list"></ol>
       </section>
     </main>
+    <div id="help" role="dialog" aria-labelledby="helpTitle" hidden>
+      <button type="button" aria-label="Close explanation">×</button>
+      <h3 id="helpTitle"></h3>
+      <div id="helpContent"></div>
+    </div>
     <dialog id="detail" aria-labelledby="detailTitle">
       <button class="close" aria-label="Close plot"><i
           data-icon="close"></i></button>

@@ -219,17 +219,18 @@ function heading(method){
   const label=document.createElement("span");
   label.className="plotTitle";
   label.style.setProperty("--color",method.color);
-  if(dist && method!==reference && method!==heun){
-    const name=document.createElement("span");
-    name.append(method.name,createCitation(method.key));
-    label.append(name);
-  }else{
-    label.innerHTML= method.name.includes("-") ? '<span><em>'+method.key+'</em><span class="suffix">-prediction</span></span>' : method.name;
-  }
+  const name=document.createElement("span");
+  const title=help.button(method.key,method.name);
+  if(method===reference)title.innerHTML='<span class="suffix">Ground </span>truth';
+  else if(!dist)title.innerHTML='<em>'+method.key+'</em><span class="suffix">-prediction</span>';
+  else title.textContent=method.name;
+  name.append(title);
+  if(dist && method!==reference && method!==heun)name.append(createCitation(method.key));
+  label.append(name);
   return label;
 }
 function rebuild(){
-  stop();hover=-1;
+  help.dismiss();stop();hover=-1;
   panels=[];visible.disconnect();plotRoot.replaceChildren();
   const methods=dist?distillation:sampling;
   plotRoot.style.setProperty("--n",methods.length);

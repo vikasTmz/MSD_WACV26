@@ -30,7 +30,7 @@ function updateLossControls() {
   $("lossDetail").checked = $("loss").checked;
   $("lossNote").hidden = !dist || !$("loss").checked;
   $("lossNote").textContent = loadingLoss ? "Loading landscapes…" :
-    "Darker blue shows lower initial loss within each plot. Contours stay fixed during playback.";
+    "Reconstructed loss landscape. Darker blue represents lower loss.";
 }
 
 // Interpolate the scalar field before assigning contour bands. Row zero is
