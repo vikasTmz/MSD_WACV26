@@ -5,13 +5,15 @@
     <meta charset="utf-8">
     <meta name="viewport"
       content="width=device-width, initial-scale=1">
-    <title>Diffusion in Higher Dimensions · Mean-Shift Distillation
+    <title>Diffusion and Distillation Visualizer
     </title>
     <link rel="stylesheet" href="./style.css">
     <script defer src="./fractal.js"></script>
     <script defer src="./data/manifest.js"></script>
     <script defer src="./tracks.js"></script>
+    <script defer src="./landscape.js"></script>
     <script defer src="./demo.js"></script>
+    <script defer src="./dataset.js"></script>
   </head>
 
   <body>
@@ -40,14 +42,43 @@
           <a href="https://github.com/vikasTmz/MSD_WACV26"
             target="_blank" rel="noopener"><i
               data-icon="git"></i>Code</a>
-          <button id="about"><i data-icon="help"></i>Guide</button>
         </nav>
       </div>
     </header>
     <main class="width">
       <div class="intro">
-        <h1>Visualizing Score Distillation</h1>
+        <h1>Visualizing Score Distillation in 2D</h1>
       </div>
+      <section class="dataset" aria-labelledby="dataset-title">
+        <div class="dataset-copy">
+          <h2 id="dataset-title">Dataset</h2>
+          <p>We place eight Gaussians along each of the fractal tree’s
+            31 branches.
+            This 2D mixture gives us the exact density and score at
+            any noise level.</p>
+        </div>
+        <canvas id="dataset-plot" width="720" height="560"
+          aria-label="Samples from the class A fractal"></canvas>
+        <div class="dataset-controls">
+          <div class="dataset-views" role="group"
+            aria-label="Dataset view">
+            <button type="button" aria-pressed="true">Samples</button>
+            <button type="button"
+              aria-pressed="false">Gaussians</button>
+            <button type="button"
+              aria-pressed="false">Density</button>
+            <button type="button" aria-pressed="false">Score
+              field</button>
+          </div>
+          <div class="dataset-noise">
+            <label for="dataset-sigma">Noise <em>σ</em></label>
+            <input type="range" id="dataset-sigma" min="0" max="0.20"
+              value="0" step="0.005">
+            <output for="dataset-sigma"
+              id="dataset-value">0.000</output>
+          </div>
+        </div>
+      </section>
       <section aria-label="Interactive comparison">
         <div class="tabs">
           <div class="modes" role="group" aria-label="Experiment">
@@ -72,9 +103,9 @@
                 <option>VP diffusion</option>
               </select></label>
             <label>Denoiser<select id="model">
-                <option>Learned</option>
-                <option>Ideal</option>
-                <option>Analytical</option>
+                <option value="learned">Learned</option>
+                <option value="ideal">Ideal</option>
+                <option value="analytical">Analytical</option>
               </select></label>
             <label id="samplerLabel">Sampler<select id="sampler">
                 <option>Heun</option>
@@ -94,7 +125,8 @@
           </div>
           <div class="grid" id="plots"></div>
           <div class="timeline">
-            <span id="status" class="preview" role="status">Loading tracks…</span>
+            <span id="status" class="preview" role="status">Loading
+              tracks…</span>
             <div class="transport">
               <button id="play" aria-label="Play"></button>
               <button id="back" aria-label="Previous step"
@@ -114,57 +146,47 @@
           </div>
         </div>
         <div class="caption">
-          <div>Projected trajectories on the class A fractal. The default view crops to the tree.</div>
-          <label><input type="checkbox" id="fit">Fit all points</label>
+          <div id="experimentCaption">Projected trajectories on the
+            class A fractal.</div>
+          <label><input type="checkbox" id="fit">Fit all
+            points</label>
+          <label id="lossLabel" hidden><input type="checkbox"
+              id="loss" aria-describedby="lossNote">Loss
+            landscape</label>
           <label><input type="checkbox" id="outline">Target
             outline</label>
           <label><input type="checkbox" id="trails">Show paths</label>
+          <span id="lossNote" role="status" hidden></span>
         </div>
       </section>
-      <section class="story">
+      </br>
+      <!-- <section class="story">
         <div>
           <h2 id="question"></h2>
           <p id="explain"></p>
         </div>
         <div class="examples" aria-label="Explore examples"></div>
-      </section>
+      </section> -->
       <footer>Related work <a
           href="https://arxiv.org/pdf/2502.15989#page=5">MSD ·
           §4.2</a><a
           href="https://arxiv.org/pdf/2511.13720#page=4">JiT ·
-          §3.3</a></footer>
+          §3.3</a><a href="https://arxiv.org/abs/2406.02507"
+          title="Guiding a Diffusion Model with a Bad Version of Itself">Autoguidance</a>
+      </footer>
     </main>
-    <dialog id="guide" aria-labelledby="guideTitle">
-      <button class="close" aria-label="Close guide"><i
-          data-icon="close"></i></button>
-      <h2 id="guideTitle">Reading the demo</h2>
-      <p>Each view shows the upper tree (class A) of the MSD fractal.
-        Each experiment embeds the plane in <em>D</em> coordinates. We always look back at that plane, at the same
-        scale.</p>
-      <p><b>Sampling</b> starts from noise. Compare models that
-        predict the clean point <em>x</em>, noise <em>ε</em> or
-        velocity <em>v</em>. With an exact conversion of the same
-        denoiser, these three views should agree.</p>
-      <p><b>Distillation</b> starts from a grid. Compare where the
-        particles settle as the update rule changes. The Heun column
-        gives a sampling reference at the same fraction of playback.
-      </p>
-      <p><b>Target outline</b> marks the same density contour of the
-        clean fractal in every panel. It helps you see where the
-        clouds miss thin branches.</p>
-      <p><b>Try it.</b> Drag the timeline, click a plot to enlarge it,
-        or hover over a particle to trace its path across methods.
-        Compare dimensions keeps all rows synchronized.</p>
-      <p>The learned models use separate 5-layer networks with 256 hidden units and a common velocity loss. The analytical denoiser uses the Gaussian mixture, while the ideal one averages 10,000 reference points.</p>
-      <p class="note">The timeline replays saved 2D projections. Exact denoisers share equivalent sampling paths across dimensions. Distillation runs Adam in the full ambient space. Choose <b>Fit all points</b> to include outliers at a common scale.</p>
-    </dialog>
     <dialog id="detail" aria-labelledby="detailTitle">
       <button class="close" aria-label="Close plot"><i
           data-icon="close"></i></button>
       <h2 id="detailTitle"></h2>
       <canvas id="zoom"></canvas>
       <div id="zoomControls"></div>
-      <p><label><input type="checkbox" id="fitDetail"> Fit all points</label></p>
+      <p><label><input type="checkbox" id="fitDetail"> Fit all
+          points</label>
+        <label id="lossDetailLabel" hidden><input type="checkbox"
+            id="lossDetail">
+          Loss landscape</label>
+      </p>
     </dialog>
   </body>
 

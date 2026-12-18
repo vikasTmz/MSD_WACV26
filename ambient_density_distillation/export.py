@@ -9,6 +9,8 @@ import numpy as np
 from experiments import (DIMS, FORMS, KINDS, PREDICTIONS, ROOT, SOLVERS,
                          Run, atomic_save, canonical, combinations, digest, jobs)
 from distillation import METHODS
+import landscapes
+from train import BROAD, LOW_NOISE, TIME_BOUNDS
 
 WEB = ROOT/"web"/"data"
 CODEC = "asinh-delta16-v1"
@@ -29,6 +31,25 @@ def write_if_changed(path, data):
         atomic_save(path, lambda out: out.write(data))
 
 
+def export_landscapes(paths, target):
+    # Relative loss only. Float64 losses and the projected vector fields stay local.
+    grids = {}
+    for job, path in paths.items():
+        with np.load(path, allow_pickle=False) as cache:
+            loss = cache["loss"]
+        if loss.shape != (landscapes.SIDE, landscapes.SIDE) or not np.isfinite(loss).all():
+            raise ValueError(path)
+        span = np.ptp(loss)
+        relative = (loss-loss.min())/span if span else np.zeros_like(loss)
+        pixels = np.rint(relative*65535).astype("<u2")
+        grids[job.name] = base64.b64encode(pixels.tobytes()).decode("ascii")
+    payload = json.dumps(grids, indent=1)
+    revision = digest(payload)
+    write_if_changed(target/"landscapes.js",
+                     ("const lossGrids = "+payload+";\n").encode())
+    return dict(side=landscapes.SIDE, bounds=landscapes.BOUNDS, revision=revision)
+
+
 def export(run=Run(), target=WEB):
     manifest = target/"manifest.js"
     prefix = "const experiment = "
@@ -37,6 +58,9 @@ def export(run=Run(), target=WEB):
         old = json.loads(manifest.read_text().removeprefix(prefix).rstrip(";\n"))["tracks"]
     tracks = {}
     paths = {job: job.path(run) for job in jobs()}
+    grids = {j: landscapes.path_for(j, run) for j in paths if j.method in METHODS}
+    if any(not p.exists() for p in grids.values()):
+        raise FileNotFoundError("Missing loss landscapes. Run landscapes.py first.")
     missing = [p.name for p in paths.values() if not p.exists()]
     if missing:
         raise FileNotFoundError(f"{len(missing)} missing tracks. Run experiments.py first. Example: {missing[0]}")
@@ -60,7 +84,10 @@ def export(run=Run(), target=WEB):
         tracks[job.name] = rev
         changed += 1
 
-    info = dict(codec=CODEC, run=asdict(run), dimensions=DIMS, forms=FORMS,
+    schedule = dict(distribution="stratified_logit_normal", bounds=TIME_BOUNDS,
+                    components=[dict(weight=.5, mean=m, std=s) for m, s in (BROAD, LOW_NOISE)])
+    info = dict(codec=CODEC, run=asdict(run), training_time=schedule,
+                landscapes=export_landscapes(grids, target), dimensions=DIMS, forms=FORMS,
                 kinds=KINDS, predictions=PREDICTIONS, solvers=SOLVERS, methods=METHODS,
                 tracks=tracks, lookup={"-".join(map(str,c)):canonical(*c).name for c in combinations()})
     write_if_changed(manifest, (prefix+json.dumps(info, indent=1)+";\n").encode())

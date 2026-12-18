@@ -13,14 +13,23 @@ METHODS = ("msd", "sdi", "vsd", "sds")
 class Options:
     side: int = 24
     iterations: int = 150
-    samples: int = 4
+    samples: int = 8
     steps: int = 20
     lr: float = .08
-    bandwidth: float = .316
+    bandwidth: float = .10
     minimum: float = .03
     low: float = .05
     high: float = .95
     seed: int = 42
+
+    def __post_init__(self):
+        if self.samples < 1 or self.steps < 1:
+            raise ValueError("Samples and steps must be positive")
+        if not 0 < self.minimum <= self.bandwidth:
+            raise ValueError("Require 0 < minimum <= bandwidth")
+
+    def bandwidth_at(self, fraction):
+        return self.bandwidth + fraction*(self.minimum-self.bandwidth)
 
 
 def initial_grid(plane, side):
@@ -44,12 +53,20 @@ def estimate(model, method, points, fraction, config, gen):
     if method == "msd":
         z = hi*torch.randn(x.shape, generator=gen)
         dt = (lo-hi)/config.steps
-        bandwidth = config.bandwidth + fraction*(config.minimum-config.bandwidth)
+        bandwidth = config.bandwidth_at(fraction)
         contraction = math.exp(dt/bandwidth**2)
         for j in range(config.steps):
             s = hi+j*dt
             proposal = z + (dt/s)*(z-model.clean(z, s))
             z = x + (proposal-x)*contraction
+            # After contraction all draws for each particle can be bitwise
+            # identical. The remaining deterministic steps then need one copy.
+            if len(z) > len(points) and j in (2, 5, 9, 14):
+                grouped = z.view(len(points), config.samples, -1)
+                if torch.equal(grouped, grouped[:, :1].expand_as(grouped)):
+                    x, z = points, grouped[:, 0].contiguous()
+        if len(z) == len(points):
+            return points-z
         gradients = x-z
     else:
         s = lo+(hi-lo)*torch.rand(len(x), 1, generator=gen)
@@ -60,7 +77,10 @@ def estimate(model, method, points, fraction, config, gen):
             baseline = x
         else:
             raise ValueError(method)
-        gradients = (baseline-model.clean(z, s))/s
+        # Bound the denoiser's temporary activations at high draw counts.
+        clean = torch.cat([model.clean(y, sigma)
+                           for y, sigma in zip(z.split(4096), s.split(4096))])
+        gradients = (baseline-clean)/s
     return gradients.view(len(points), config.samples, -1).mean(1)
 
 

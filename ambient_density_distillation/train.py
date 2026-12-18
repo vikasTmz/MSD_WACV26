@@ -9,9 +9,27 @@ from concurrent.futures import ProcessPoolExecutor
 import torch
 
 from models import (DIMS, FORMS, PREDICTIONS, Fractal, Predictor, atomic_save,
-                    decode, model_path, projection, schedule, velocity)
+                    model_path, projection, schedule, velocity)
 
 DEFAULT = (6000, 256, 256, 42)  # steps, width, batch, seed
+
+# Each pair is (mean, standard deviation) in logit time. t=1 is clean.
+BROAD = (0.5, 1.0)
+LOW_NOISE = (2.8, 0.75)
+TIME_BOUNDS = (0.01, 0.99)
+
+
+def sample_timesteps(batch, gen):
+    """Stratify every batch so thin branches get low-noise supervision.
+
+    Draw the same number of Gaussian variates as the original schedule so
+    training points and noise stay paired when comparing the two schedules.
+    """
+    logits = torch.randn(batch, 1, generator=gen)
+    split = batch // 2
+    for part, (mean, std) in ((logits[:split], LOW_NOISE), (logits[split:], BROAD)):
+        part.mul_(std).add_(mean)
+    return logits.sigmoid().clamp(*TIME_BOUNDS)
 
 
 def train(job):
@@ -41,7 +59,7 @@ def train(job):
     for i in range(begin, steps):
         x = data.sample(batch, gen) @ plane.T
         eps = torch.randn(x.shape, generator=gen)
-        t = torch.randn(batch, 1, generator=gen).sigmoid().clamp(.01, .99)
+        t = sample_timesteps(batch, gen)
         a, b = schedule(form, t)
         z = a*x + b*eps
         output = net(z, t)

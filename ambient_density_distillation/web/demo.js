@@ -4,7 +4,6 @@ const $ = id => document.getElementById(id);
 const paths = {
   paper: "M6 2h8l5 5v15H5V2h1M14 2v6h5M9 12h6M9 16h5",
   git: "M9 21v-3c-4 1-4-2-6-2m12 5v-3.5c0-1-.3-1.6-.8-2 3.6-.4 6.3-1.8 6.3-6 0-1.4-.5-2.6-1.5-3.5.2-1.1.1-2.5-.4-3.5-1 0-2.4.6-3.7 1.5a15 15 0 0 0-6 0C7.5 3 6.2 2.5 5 2.5 4.6 3.6 4.6 5 5 6 4 7 3.5 8.2 3.5 9.5c0 4.2 2.7 5.6 6.3 6-.5.4-.8 1-.8 2",
-  help:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7.5v.2",
   samples:[ [3,10],[6,16],[7,5],[10,10],[13,19],[14,4],[15,13],[20,8],[21,17] ].map(([x,y])=>"M"+x+" "+y+"h.01").join(""),
   target:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 12h.1",
   grid:"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
@@ -57,7 +56,7 @@ for(let i=0;i<truth.length;i+=2){
 }
 
 function trackName(method,D){
-  const kind=experiment.kinds[$("model").selectedIndex];
+  const kind=$("model").value;
   const form=experiment.forms[$("form").selectedIndex];
   const pred=experiment.predictions[dist ? $("prediction").selectedIndex : sampling.indexOf(method)-1];
   const alg=dist ? method.key : experiment.solvers[$("sampler").selectedIndex];
@@ -113,7 +112,12 @@ function render(panel){
 
   ctx.setTransform(s,0,0,-s,w/2,h/2);
   ctx.clearRect(-w/s,-h/s,2*w/s,2*h/s);
+  renderLandscape(panel,ctx);
   ctx.fillStyle=method.color;
+  if(dist && $("loss").checked && panel.contours){
+    // Keep the particles legible over the darker blue bands.
+    ctx.fillStyle=({sds:"#123c94",vsd:"#592999",sdi:"#9a214d",msd:"#13242d"})[method.key];
+  }
   // Subtle coordinate ticks give the plots a shared scale.
   ctx.globalAlpha=1;
   ctx.strokeStyle="#e6e9ec";ctx.lineWidth=.0055*viewScale;
@@ -265,12 +269,12 @@ function openPlot(panel){
   if(panel.method!==reference)$("zoomControls").append(timeline);
   else stop();
   enlarged=plot(panel.method,panel.D,$("zoom"),panel.track);
+  updateLossControls();
   size(enlarged);draw();
 }
 $("detail").onclose=()=>{
   enlarged=null;hover=-1;document.querySelector(".panel").append(timeline);draw();
 };
-$("about").onclick=() =>{stop();$("guide").showModal()};
 document.querySelectorAll("dialog").forEach(dialog=>{
   dialog.querySelector(".close").onclick=()=>dialog.close();
   dialog.onclick=e=>{if(e.target===dialog ){
@@ -279,13 +283,16 @@ document.querySelectorAll("dialog").forEach(dialog=>{
   }};
 });
 function updateStory(){
-  const oracle=$("model").value!=="Learned";
-  $("question").textContent=dist?"Where do the particles settle?":oracle?"Should the three predictions agree?":"Which branches survive as D grows?";
-  $("explain").textContent=dist?
+  const question = $("question"), explanation = $("explain");
+  const examples = document.querySelector(".examples");
+  if (!question || !explanation || !examples) return;
+  const oracle=$("model").value!=="learned";
+  question.textContent=dist?"Where do the particles settle?":oracle?"Should the three predictions agree?":"Which branches survive as D grows?";
+  explanation.textContent=dist?
     "Heun starts from noise. The four distillation methods start from the same grid of points. Drag the timeline to compare how they move toward the trunk and the outer branches. The two processes share playback time, with 50 sampling steps and 150 optimization steps.":
     oracle?"When we convert one denoiser into three prediction types, their projected paths should agree under the same solver. The analytical score uses the mixture directly. The ideal denoiser uses 10,000 fixed reference samples.":
     "The clean fractal sits in a 2D plane, even when the model sees 512 coordinates. Compare the fine tips of the tree across models that predict clean data (x), noise (ε) or velocity (v). Hover over a point to follow the same particle across views.";
-  const examples=document.querySelector(".examples");examples.replaceChildren();
+  examples.replaceChildren();
   function example(text,action){
     const b=document.createElement("button");b.textContent=text;b.onclick=async()=>{
       stop();compare=false;step=limit;action();await rebuild();
@@ -297,7 +304,7 @@ function updateStory(){
     if(!dist)dimension=512;else $("trails").checked=true;
     step=0;
   });
-  example(oracle?"Use learned model":"Try analytical score",()=>{$("model").selectedIndex=oracle?0:2});
+  example(oracle?"Use learned model":"Try analytical score",()=>{$("model").value=oracle?"learned":"analytical"});
 }
 function update(){
   $("time").max=limit;$("time").value=step;
@@ -329,7 +336,9 @@ function start(){
 }
 function mode(on){
   stop();dist=on;step=limit=dist?150:50;
+  updateLossControls();
   pressed($("sampling"),!dist);pressed($("distillation"),dist);
+  $("experimentCaption").hidden=dist;
   $("samplerLabel").hidden=dist;$("predictionLabel").hidden=!dist;
   rebuild();
 }
@@ -340,6 +349,12 @@ $("back").onclick=()=>jump(step-(enlarged?.method===heun?3:1));
 $("next").onclick=()=>jump(step+(enlarged?.method===heun?3:1));
 $("loop").onclick=()=>pressed($("loop"),repeat=!repeat);
 $("speed").onclick=()=>{speed=speed===2 ? 0.5:speed*2;$("speed").textContent=speed+"×"};
+$("lossDetail").onchange=$("loss").onchange=e=>{
+  $("loss").checked=e.target.checked;
+  if($("loss").checked)requestLandscapes();
+  updateLossControls();
+  draw();
+};
 $("fitDetail").onchange=()=>{$("fit").checked=$("fitDetail").checked;draw()};
 $("fit").onchange=$("outline").onchange=$("trails").onchange=draw;
 $("sampling").onclick=()=>mode(false);
@@ -347,7 +362,7 @@ $("distillation").onclick=()=>mode(true);
 $("compare").onclick=()=>{compare=!compare;rebuild()};
 $("reset").onclick=()=>{
   speed=1;$("speed").textContent="1×";pressed($("loop"),repeat=false);
-  $("fit").checked=$("outline").checked=$("trails").checked=false;
+  $("loss").checked=$("fit").checked=$("outline").checked=$("trails").checked=false;
   document.querySelectorAll("select").forEach(el=>el.selectedIndex=0);
   dimension=16;compare=false;mode(false);
 };
